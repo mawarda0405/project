@@ -1,0 +1,65 @@
+import random
+
+# 1. Dataset Kamus
+kamus = {
+    "mamma": "tidur", "male": "pergi", "sumarro": "menangis",
+    "kumande": "makan", "menjio": "mandi", "lumingka": "berjalan",
+    "mangngiso": "mengisap", "mangngalli": "membeli", "cidokko": "duduk",
+    "pole": "datang"
+}
+
+target_kata, populasi, fitness_scores = "", [], []
+parents, crossover_res, mutation_res, gen_baru = [], [], [], []
+
+def buat_kromosom(length):
+    return ''.join(random.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(length))
+
+def main():
+    global target_kata, populasi, fitness_scores, parents, crossover_res, mutation_res, gen_baru
+    while True:
+        print("\n=== Kamus Bahasa Daerah ===")
+        print("1. Tampilkan Kamus\n2. Cari Kata\n3. Jalankan Algoritma Genetika\n4. Tampilkan Populasi")
+        print("5. Hasil Fitness\n6. Seleksi Roulette\n7. Cross Over\n8. Mutasi\n9. Generasi Baru\n10. Keluar")
+        
+        pilihan = input("Pilih menu (1-10): ")
+        
+        if pilihan == '1':
+            print("\n--- DATA KAMUS ---")
+            for k, v in kamus.items(): print(f"{k} -> {v}")
+        elif pilihan == '2':
+            cari = input("Masukkan kata daerah: ").lower()
+            if cari in kamus:
+                target_kata = cari
+                populasi = [buat_kromosom(len(target_kata)) for _ in range(4)]
+                print(f"Target diset ke: '{target_kata}'. Populasi awal terbentuk.")
+            else: print("Kata tidak ada di kamus.")
+        elif pilihan == '3':
+            if not target_kata: print("Pilih kata di Menu 2 dulu!"); continue
+            # Proses otomatis 1 generasi
+            fitness_scores = [sum(1 for a, b in zip(ind, target_kata) if a == b) for ind in populasi]
+            parents = random.choices(populasi, k=2) if sum(fitness_scores)==0 else random.choices(populasi, weights=fitness_scores, k=2)
+            pt = len(target_kata)//2
+            crossover_res = [parents[0][:pt]+parents[1][pt:], parents[1][:pt]+parents[0][pt:]]
+            mutation_res = [ind.replace(random.choice(ind), random.choice('abs'), 1) for ind in crossover_res]
+            gen_baru = sorted(populasi, key=lambda x: sum(1 for a, b in zip(x, target_kata) if a == b), reverse=True)[:2] + mutation_res
+            print("GA generasi 1 selesai diproses otomatis!")
+        elif pilihan == '4':
+            print("\n--- POPULASI ---")
+            for i, ind in enumerate(populasi): print(f"Individu {i+1}: {ind}")
+        elif pilihan == '5':
+            print("\n--- FITNESS ---")
+            for ind in populasi: print(f"Kromosom: {ind} | Fitness: {sum(1 for a, b in zip(ind, target_kata) if a == b)}")
+        elif pilihan == '6':
+            print(f"\n--- SELEKSI ROULETTE ---\nParent 1: {parents[0] if parents else 'Belum ada'}\nParent 2: {parents[1] if parents else 'Belum ada'}")
+        elif pilihan == '7':
+            print(f"\n--- CROSSOVER ---\nAnak 1: {crossover_res[0] if crossover_res else 'Belum ada'}\nAnak 2: {crossover_res[1] if crossover_res else 'Belum ada'}")
+        elif pilihan == '8':
+            print(f"\n--- MUTASI ---\nHasil 1: {mutation_res[0] if mutation_res else 'Belum ada'}\nHasil 2: {mutation_res[1] if mutation_res else 'Belum ada'}")
+        elif pilihan == '9':
+            print("\n--- GENERASI BARU ---")
+            for idx, ind in enumerate(gen_baru): print(f"Gen-1 Ke-{idx+1}: {ind}")
+            if gen_baru: populasi = gen_baru
+        elif pilihan == '10':
+            break
+
+if __name__ == "__main__": main()
